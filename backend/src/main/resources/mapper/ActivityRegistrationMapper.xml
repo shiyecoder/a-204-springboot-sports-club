@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yecao.club.mapper.ActivityRegistrationMapper">
+
+    <select id="findList" resultType="com.yecao.club.entity.ActivityRegistration">
+        SELECT ar.*, a.name as activityName, u.nickname as userName
+        FROM activity_registration ar
+        LEFT JOIN activity a ON ar.activity_id = a.id
+        LEFT JOIN sys_user u ON ar.user_id = u.id
+        <where>
+            <if test="activityId != null">
+                AND ar.activity_id = #{activityId}
+            </if>
+            <if test="userId != null">
+                AND ar.user_id = #{userId}
+            </if>
+            <if test="status != null">
+                AND ar.status = #{status}
+            </if>
+        </where>
+        ORDER BY ar.create_time DESC
+    </select>
+
+    <select id="findById" resultType="com.yecao.club.entity.ActivityRegistration">
+        SELECT ar.*, a.name as activityName, u.nickname as userName
+        FROM activity_registration ar
+        LEFT JOIN activity a ON ar.activity_id = a.id
+        LEFT JOIN sys_user u ON ar.user_id = u.id
+        WHERE ar.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO activity_registration(activity_id, user_id, status, amount, evaluation, rating, create_time, update_time)
+        VALUES(#{activityId}, #{userId}, #{status}, #{amount}, #{evaluation}, #{rating}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE activity_registration
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="evaluation != null">evaluation = #{evaluation},</if>
+            <if test="rating != null">rating = #{rating},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM activity_registration WHERE id = #{id}
+    </delete>
+
+    <select id="findByActivityAndUser" resultType="com.yecao.club.entity.ActivityRegistration">
+        SELECT * FROM activity_registration WHERE activity_id = #{activityId} AND user_id = #{userId}
+    </select>
+
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM activity_registration
+    </select>
+</mapper>

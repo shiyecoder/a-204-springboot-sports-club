@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yecao.club.mapper.EquipmentBorrowMapper">
+
+    <select id="findList" resultType="com.yecao.club.entity.EquipmentBorrow">
+        SELECT eb.*, e.name as equipmentName, u.nickname as userName
+        FROM equipment_borrow eb
+        LEFT JOIN equipment e ON eb.equipment_id = e.id
+        LEFT JOIN sys_user u ON eb.user_id = u.id
+        <where>
+            <if test="equipmentId != null">
+                AND eb.equipment_id = #{equipmentId}
+            </if>
+            <if test="userId != null">
+                AND eb.user_id = #{userId}
+            </if>
+            <if test="status != null">
+                AND eb.status = #{status}
+            </if>
+        </where>
+        ORDER BY eb.create_time DESC
+    </select>
+
+    <select id="findById" resultType="com.yecao.club.entity.EquipmentBorrow">
+        SELECT eb.*, e.name as equipmentName, u.nickname as userName
+        FROM equipment_borrow eb
+        LEFT JOIN equipment e ON eb.equipment_id = e.id
+        LEFT JOIN sys_user u ON eb.user_id = u.id
+        WHERE eb.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO equipment_borrow(equipment_id, user_id, borrow_count, borrow_time, return_time, actual_return_time, status, remark, create_time, update_time)
+        VALUES(#{equipmentId}, #{userId}, #{borrowCount}, #{borrowTime}, #{returnTime}, #{actualReturnTime}, #{status}, #{remark}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE equipment_borrow
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="actualReturnTime != null">actual_return_time = #{actualReturnTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM equipment_borrow WHERE id = #{id}
+    </delete>
+
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM equipment_borrow
+    </select>
+</mapper>

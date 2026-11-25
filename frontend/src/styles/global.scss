@@ -1,0 +1,79 @@
+/* 全局样式 - 专业商务风格配色 */
+/* 主色: #1890ff(品牌蓝) 辅助: #304156(深蓝灰) #545c64(灰) */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #303133;
+  background-color: #f0f2f5;
+}
+
+/* Element Plus 主题色覆盖 */
+:root {
+  --el-color-primary: #1890ff;
+  --el-color-primary-light-3: #57a9fb;
+  --el-color-primary-light-5: #7dbffd;
+  --el-color-primary-light-7: #a3d4fe;
+  --el-color-primary-light-8: #b8dfff;
+  --el-color-primary-light-9: #d6ecff;
+  --el-color-primary-dark-2: #1272cc;
+  --el-menu-active-color: #1890ff;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #c0c4cc;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-track {
+  background: #f5f7fa;
+}
+
+/* 表格样式优化 */
+.el-table th.el-table__cell {
+  background-color: #fafafa !important;
+  color: #303133;
+  font-weight: 600;
+}
+
+/* 搜索区域样式 */
+.search-area {
+  background: #fff;
+  padding: 20px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* 内容区域样式 */
+.content-area {
+  background: #fff;
+  padding: 20px;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* 分页样式 */
+.pagination-area {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* 搜索条件下拉框适中宽度 */
+.search-area .el-select {
+  width: 180px;
+}
+.search-area .el-input {
+  width: 200px;
+}

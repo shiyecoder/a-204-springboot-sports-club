@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yecao.club.mapper.NoticeMapper">
+
+    <select id="findList" resultType="com.yecao.club.entity.Notice">
+        SELECT n.*, u.nickname as createByName
+        FROM notice n
+        LEFT JOIN sys_user u ON n.create_by = u.id
+        <where>
+            <if test="title != null and title != ''">
+                AND n.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="type != null and type != ''">
+                AND n.type = #{type}
+            </if>
+            <if test="status != null">
+                AND n.status = #{status}
+            </if>
+        </where>
+        ORDER BY n.create_time DESC
+    </select>
+
+    <select id="findById" resultType="com.yecao.club.entity.Notice">
+        SELECT n.*, u.nickname as createByName
+        FROM notice n
+        LEFT JOIN sys_user u ON n.create_by = u.id
+        WHERE n.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notice(title, content, type, status, create_by, create_time, update_time)
+        VALUES(#{title}, #{content}, #{type}, #{status}, #{createBy}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE notice
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM notice WHERE id = #{id}
+    </delete>
+</mapper>

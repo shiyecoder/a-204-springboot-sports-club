@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yecao.club.mapper.ActivityMapper">
+
+    <select id="findList" resultType="com.yecao.club.entity.Activity">
+        SELECT a.*, u.nickname as createByName
+        FROM activity a
+        LEFT JOIN sys_user u ON a.create_by = u.id
+        <where>
+            <if test="name != null and name != ''">
+                AND a.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="type != null and type != ''">
+                AND a.type = #{type}
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+        </where>
+        ORDER BY a.create_time DESC
+    </select>
+
+    <select id="findById" resultType="com.yecao.club.entity.Activity">
+        SELECT a.*, u.nickname as createByName
+        FROM activity a
+        LEFT JOIN sys_user u ON a.create_by = u.id
+        WHERE a.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO activity(name, type, start_time, end_time, location, max_members, current_members, fee, image, description, status, create_by, create_time, update_time)
+        VALUES(#{name}, #{type}, #{startTime}, #{endTime}, #{location}, #{maxMembers}, #{currentMembers}, #{fee}, #{image}, #{description}, #{status}, #{createBy}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE activity
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="maxMembers != null">max_members = #{maxMembers},</if>
+            <if test="currentMembers != null">current_members = #{currentMembers},</if>
+            <if test="fee != null">fee = #{fee},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM activity WHERE id = #{id}
+    </delete>
+
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM activity
+    </select>
+
+    <select id="countByType" resultType="map">
+        SELECT type as name, COUNT(*) as value FROM activity GROUP BY type
+    </select>
+
+    <select id="countRegistrationByDay" resultType="map">
+        SELECT DATE_FORMAT(ar.create_time, '%m-%d') as name, COUNT(*) as value
+        FROM activity_registration ar
+        WHERE ar.create_time >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+        GROUP BY DATE_FORMAT(ar.create_time, '%m-%d')
+        ORDER BY name ASC
+    </select>
+</mapper>

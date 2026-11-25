@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yecao.club.mapper.BannerMapper">
+
+    <select id="findList" resultType="com.yecao.club.entity.Banner">
+        SELECT b.*, u.nickname as createByName
+        FROM banner b
+        LEFT JOIN sys_user u ON b.create_by = u.id
+        <where>
+            <if test="title != null and title != ''">
+                AND b.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="status != null">
+                AND b.status = #{status}
+            </if>
+        </where>
+        ORDER BY b.sort_order ASC, b.create_time DESC
+    </select>
+
+    <select id="findEnabled" resultType="com.yecao.club.entity.Banner">
+        SELECT * FROM banner WHERE status = 1 ORDER BY sort_order ASC, create_time DESC
+    </select>
+
+    <select id="findById" resultType="com.yecao.club.entity.Banner">
+        SELECT b.*, u.nickname as createByName
+        FROM banner b
+        LEFT JOIN sys_user u ON b.create_by = u.id
+        WHERE b.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO banner(title, description, image, link_url, sort_order, status, create_by, create_time, update_time)
+        VALUES(#{title}, #{description}, #{image}, #{linkUrl}, #{sortOrder}, #{status}, #{createBy}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE banner
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="linkUrl != null">link_url = #{linkUrl},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM banner WHERE id = #{id}
+    </delete>
+</mapper>

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yecao.club.mapper.SysUserMapper">
+
+    <!-- 根据用户名查询 -->
+    <select id="findByUsername" resultType="com.yecao.club.entity.SysUser">
+        SELECT u.*, r.role_name as roleName
+        FROM sys_user u
+        LEFT JOIN sys_role r ON u.role_id = r.id
+        WHERE u.username = #{username}
+    </select>
+
+    <!-- 根据ID查询 -->
+    <select id="findById" resultType="com.yecao.club.entity.SysUser">
+        SELECT u.*, r.role_name as roleName
+        FROM sys_user u
+        LEFT JOIN sys_role r ON u.role_id = r.id
+        WHERE u.id = #{id}
+    </select>
+
+    <!-- 分页查询用户列表 -->
+    <select id="findList" resultType="com.yecao.club.entity.SysUser">
+        SELECT u.*, r.role_name as roleName
+        FROM sys_user u
+        LEFT JOIN sys_role r ON u.role_id = r.id
+        <where>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND u.phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
+            <if test="status != null">
+                AND u.status = #{status}
+            </if>
+        </where>
+        ORDER BY u.create_time DESC
+    </select>
+
+    <!-- 新增用户 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user(username, password, nickname, avatar, phone, email, gender, status, role_id, member_level, points, balance, pay_password, create_time, update_time)
+        VALUES(#{username}, #{password}, #{nickname}, #{avatar}, #{phone}, #{email}, #{gender}, #{status}, #{roleId}, #{memberLevel}, #{points}, #{balance}, #{payPassword}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新用户 -->
+    <update id="update">
+        UPDATE sys_user
+        <set>
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="roleId != null">role_id = #{roleId},</if>
+            <if test="memberLevel != null">member_level = #{memberLevel},</if>
+            <if test="points != null">points = #{points},</if>
+            <if test="balance != null">balance = #{balance},</if>
+            <if test="payPassword != null">pay_password = #{payPassword},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除用户 -->
+    <delete id="deleteById">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
+    <!-- 更新密码 -->
+    <update id="updatePassword">
+        UPDATE sys_user SET password = #{password}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 更新头像 -->
+    <update id="updateAvatar">
+        UPDATE sys_user SET avatar = #{avatar}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 扣减余额（原子操作，余额不足返回0行） -->
+    <update id="deductBalance">
+        UPDATE sys_user SET balance = IFNULL(balance, 0) - #{amount}, update_time = NOW()
+        WHERE id = #{id} AND IFNULL(balance, 0) >= #{amount}
+    </update>
+
+    <!-- 增加余额 -->
+    <update id="addBalance">
+        UPDATE sys_user SET balance = IFNULL(balance, 0) + #{amount}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新支付密码 -->
+    <update id="updatePayPassword">
+        UPDATE sys_user SET pay_password = #{payPassword}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 统计用户总数 -->
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM sys_user
+    </select>
+
+    <!-- 按会员等级统计 -->
+    <select id="countByMemberLevel" resultType="map">
+        SELECT member_level as name, COUNT(*) as value FROM sys_user WHERE role_id = 3 GROUP BY member_level
+    </select>
+
+    <!-- 查询会员列表 -->
+    <select id="findMemberList" resultType="com.yecao.club.entity.SysUser">
+        SELECT u.*, r.role_name as roleName
+        FROM sys_user u
+        LEFT JOIN sys_role r ON u.role_id = r.id
+        WHERE u.role_id = 3
+        <if test="username != null and username != ''">
+            AND u.username LIKE CONCAT('%', #{username}, '%')
+        </if>
+        <if test="memberLevel != null">
+            AND u.member_level = #{memberLevel}
+        </if>
+        ORDER BY u.create_time DESC
+    </select>
+
+    <!-- 按角色查询用户 -->
+    <select id="findByRoleId" resultType="com.yecao.club.entity.SysUser">
+        SELECT * FROM sys_user WHERE role_id = #{roleId} ORDER BY create_time DESC
+    </select>
+
+    <!-- 按角色查询用户（带搜索条件） -->
+    <select id="findByRoleIdWithSearch" resultType="com.yecao.club.entity.SysUser">
+        SELECT u.*, r.role_name as roleName
+        FROM sys_user u
+        LEFT JOIN sys_role r ON u.role_id = r.id
+        WHERE u.role_id = #{roleId}
+        <if test="username != null and username != ''">
+            AND u.username LIKE CONCAT('%', #{username}, '%')
+        </if>
+        <if test="phone != null and phone != ''">
+            AND u.phone LIKE CONCAT('%', #{phone}, '%')
+        </if>
+        ORDER BY u.create_time DESC
+    </select>
+</mapper>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yecao.club.mapper.EquipmentMapper">
+
+    <select id="findList" resultType="com.yecao.club.entity.Equipment">
+        SELECT * FROM equipment
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="findById" resultType="com.yecao.club.entity.Equipment">
+        SELECT * FROM equipment WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO equipment(name, type, total_count, available_count, image, status, description, create_time, update_time)
+        VALUES(#{name}, #{type}, #{totalCount}, #{availableCount}, #{image}, #{status}, #{description}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE equipment
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="totalCount != null">total_count = #{totalCount},</if>
+            <if test="availableCount != null">available_count = #{availableCount},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="description != null">description = #{description},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM equipment WHERE id = #{id}
+    </delete>
+
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM equipment
+    </select>
+
+    <update id="decreaseAvailable">
+        UPDATE equipment SET available_count = available_count - #{count}, update_time = NOW()
+        WHERE id = #{id} AND available_count >= #{count}
+    </update>
+
+    <update id="increaseAvailable">
+        UPDATE equipment SET available_count = available_count + #{count}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+</mapper>

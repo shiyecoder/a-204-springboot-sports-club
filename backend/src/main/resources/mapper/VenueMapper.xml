@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yecao.club.mapper.VenueMapper">
+
+    <select id="findList" resultType="com.yecao.club.entity.Venue">
+        SELECT * FROM venue
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="findById" resultType="com.yecao.club.entity.Venue">
+        SELECT * FROM venue WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO venue(name, type, location, capacity, fee, image, status, description, create_time, update_time)
+        VALUES(#{name}, #{type}, #{location}, #{capacity}, #{fee}, #{image}, #{status}, #{description}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE venue
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="fee != null">fee = #{fee},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="description != null">description = #{description},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM venue WHERE id = #{id}
+    </delete>
+
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM venue
+    </select>
+
+    <select id="countByType" resultType="map">
+        SELECT type as name, COUNT(*) as value FROM venue GROUP BY type
+    </select>
+</mapper>
